@@ -116,6 +116,6 @@ You can also open `index.html` directly in a modern browser (Chrome, Edge, Firef
 
 ## Developer
 
-Developed by **Priya Chapagain**.
+Developed by **Bishal Chapagain**.
 
 *Disclaimer: This project is not affiliated with or endorsed by Google. "Gemini" and "Nano Banana" are names of Google's products.*
