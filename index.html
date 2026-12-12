@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Style your dress</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0e12);--ink:light-dark(#141217,#f3f1f5);--mut:light-dark(#6b6672,#a39dab);--line:light-dark(#e6e2ea,#2a2730);--card:light-dark(#f7f5f9,#18161c);--acc:#ff3d6e;--acc2:light-dark(#2b1d6b,#b9a8ff)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Archivo,system-ui,sans-serif;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--acc);color:#fff}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:14px;flex-wrap:wrap}
+header h1{font-size:clamp(26px,5vw,40px);font-weight:800}
+header p{margin:2px 0 0;opacity:.92;font-size:15px}
+#keyBtn{background:#fff;color:#141217;border:0;border-radius:999px;padding:10px 18px;font-weight:600;min-height:44px}
+</style>
+<header><div class="wrap">
+  <div><h1>Style your dress</h1><p>Upload your photo, upload a dress, see it on you.</p></div>
+  <button id="keyBtn" type="button">API key</button>
+</div></header>
+
+<style>
+main{padding-block:22px 40px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.res{grid-column:1/-1}}
+@media(max-width:560px){.grid{grid-template-columns:minmax(0,1fr)}}
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.step h2{font-size:20px;font-weight:800;display:flex;gap:10px;align-items:center}
+.num{background:var(--ink);color:var(--bg);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px;flex:none}
+.step .hint{color:var(--mut);font-size:14px;margin:0}
+.drop{position:relative;aspect-ratio:3/4;border:2px dashed var(--line);border-radius:14px;display:grid;place-items:center;text-align:center;color:var(--mut);overflow:hidden;background:var(--bg);transition:border-color .15s}
+.drop.over{border-color:var(--acc)}
+.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--bg)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.drop .ph{padding:16px;font-size:15px}
+.drop .ph b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+.clr{align-self:flex-start;background:none;border:0;color:var(--mut);text-decoration:underline;padding:6px 0;min-height:32px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}
+select,textarea,input[type=password],input[type=text]{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+textarea{resize:vertical;min-height:64px}
+</style>
+<main class="wrap">
+<div class="grid">
+
+  <section class="step">
+    <h2><span class="num">1</span>Your photo</h2>
+    <p class="hint">A clear photo, any clothes. Full body or half body, facing the camera, good light.</p>
+    <div class="drop" id="dPerson">
+      <div class="ph"><b>Tap or drop your photo</b>JPG / PNG / WebP</div>
+      <input type="file" accept="image/*" id="fPerson" aria-label="Your photo">
+    </div>
+    <button class="clr" type="button" data-clear="person">Remove</button>
+  </section>
+
+  <section class="step">
+    <h2><span class="num">2</span>The dress</h2>
+    <p class="hint">A product photo, a screenshot from a shop, or someone else wearing it.</p>
+    <div class="drop" id="dCloth">
+      <div class="ph"><b>Tap or drop the dress photo</b>Plain background works best</div>
+      <input type="file" accept="image/*" id="fCloth" aria-label="Dress photo">
+    </div>
+    <button class="clr" type="button" data-clear="cloth">Remove</button>
+    <label class="f">What is it?
+      <select id="kind">
+        <option value="auto">Detect automatically</option>
+        <option value="top">Top / shirt / kurta / blouse / jacket</option>
+        <option value="bottom">Bottom / pants / skirt / jeans</option>
+        <option value="full">Full outfit / dress / gown / jumpsuit</option>
+        <option value="saree">Saree</option>
+        <option value="kurta-set">Kurta suruwal / salwar suit set</option>
+        <option value="daura">Daura suruwal</option>
+        <option value="lehenga">Lehenga</option>
+      </select>
+    </label>
+    <label class="f">Extra note (optional)
+      <textarea id="note" placeholder="e.g. tuck the shirt in, sleeves rolled up, keep my shoes"></textarea>
+    </label>
+  </section>
+
+<style>
+.res{gap:12px}
+#go{background:var(--acc);color:#fff;border:0;border-radius:14px;padding:14px 18px;font-weight:700;font-size:18px;min-height:54px}
+#go:disabled{opacity:.45;cursor:not-allowed}
+.out{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;color:var(--mut);text-align:center}
+.out .ph{padding:20px;font-size:15px}
+.cmp{position:absolute;inset:0;touch-action:none;user-select:none}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--bg);pointer-events:none}
+.cmp .after{clip-path:inset(0 0 0 var(--x,50%))}
+.cmp .bar{position:absolute;top:0;bottom:0;left:var(--x,50%);width:3px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.25);transform:translateX(-1px)}
+.cmp .bar::after{content:"";position:absolute;top:50%;left:50%;width:34px;height:34px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);box-shadow:0 1px 6px rgba(0,0,0,.35)}
+.tag{position:absolute;top:8px;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font-size:13px}
+.tag.l{left:8px}.tag.r{right:8px}
+.spin{width:46px;height:46px;border:4px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite;margin:0 auto 12px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts button,.acts a{flex:1 1 120px;text-align:center;text-decoration:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 12px;min-height:44px;font-weight:600}
+.view{display:flex;gap:6px}
+.view button{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;min-height:40px;font-size:14px}
+.view button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.err{background:light-dark(#fff0f3,#2a1218);border:1px solid var(--acc);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:14px;margin:0}
+.msg{font-size:14px;color:var(--mut);margin:0}
+</style>
+  <section class="step res">
+    <h2><span class="num">3</span>Your look</h2>
+    <button id="go" type="button" disabled>Try it on</button>
+    <div class="out" id="out"><div class="ph">Your result will appear here.<br>It usually takes 10–30 seconds.</div></div>
+    <div class="view" id="view" hidden>
+      <button type="button" data-v="cmp" aria-pressed="true">Before / after</button>
+      <button type="button" data-v="after" aria-pressed="false">Result only</button>
+    </div>
+    <p class="err" id="err" hidden></p>
+    <p class="msg" id="msg" hidden></p>
+    <div class="acts" id="acts" hidden>
+      <a id="dl" download="my-look.png" href="#">Download</a>
+      <button id="again" type="button">Try again</button>
+      <button id="useAsBase" type="button">Add another item</button>
+    </div>
+  </section>
+</div>
+
+<style>
+#histWrap{margin-top:26px}
+#histWrap h2{font-size:22px;margin-bottom:10px}
+#hist{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+#hist button{flex:none;width:110px;aspect-ratio:3/4;border-radius:12px;overflow:hidden;border:2px solid var(--line);padding:0;background:var(--card);scroll-snap-align:start}
+#hist button.on{border-color:var(--acc)}
+#hist img{width:100%;height:100%;object-fit:cover;display:block}
+.tips{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.tips div{border-top:3px solid var(--acc2);padding-top:8px;font-size:15px}
+.tips b{display:block;font-family:Archivo,sans-serif;font-size:17px;margin-bottom:2px}
+footer{color:var(--mut);font-size:13px;margin-top:26px}
+</style>
+<section id="histWrap" hidden>
+  <h2>This session's looks</h2>
+  <div id="hist"></div>
+</section>
+
+<div class="tips">
+  <div><b>Best photo of you</b>Stand straight, arms slightly away from the body, plain background, no heavy shadows.</div>
+  <div><b>Best dress photo</b>A flat-lay or a model shot from the shop. Avoid photos where the dress is folded or partly hidden.</div>
+  <div><b>Layering</b>Use "Add another item" to keep your new top and then try a bottom on the result.</div>
+  <div><b>Privacy</b>Photos go from your browser straight to Google's Gemini API using your own key. Nothing is stored on any server by this page.</div>
+</div>
+<footer>Results are AI-generated previews; real fit, size and colour may differ. Generated images carry Google's invisible SynthID watermark.</footer>
+</main>
+
+<style>
+dialog{border:0;border-radius:18px;padding:0;max-width:min(460px,92vw);width:100%;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,8,14,.55)}
+dialog form{padding:20px;display:flex;flex-direction:column;gap:12px}
+dialog h2{font-size:22px}
+dialog p{margin:0;font-size:14px;color:var(--mut)}
+dialog a{color:var(--acc)}
+.row{display:flex;gap:8px;align-items:center;font-size:14px}
+.row input{width:20px;height:20px}
+.dbtns{display:flex;gap:8px;justify-content:flex-end}
+.dbtns button{border-radius:10px;padding:10px 16px;min-height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600}
+.dbtns .pri{background:var(--acc);border-color:var(--acc);color:#fff}
+</style>
+<dialog id="dlg">
+  <form method="dialog" id="keyForm">
+    <h2>Gemini API key</h2>
+    <p>Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. It stays in this browser only.</p>
+    <label class="f">API key<input type="password" id="key" autocomplete="off" placeholder="AIza..."></label>
+    <label class="row"><input type="checkbox" id="remember" checked> Remember on this device</label>
+    <label class="f">Model
+      <select id="model">
+        <option value="gemini-3.1-flash-image">Nano Banana 2 (gemini-3.1-flash-image) — recommended</option>
+        <option value="gemini-3-pro-image">Nano Banana Pro (gemini-3-pro-image) — best quality, slower</option>
+        <option value="gemini-2.5-flash-image">Nano Banana (gemini-2.5-flash-image) — legacy</option>
+        <option value="custom">Other model ID…</option>
+      </select>
+    </label>
+    <label class="f" id="customWrap" hidden>Model ID<input type="text" id="customModel" placeholder="e.g. gemini-3.1-flash-image-preview"></label>
+    <div class="dbtns"><button type="button" id="cancelKey">Cancel</button><button class="pri" value="ok">Save</button></div>
+  </form>
+</dialog>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const store = {
+  get(k){try{return localStorage.getItem(k)}catch(e){return null}},
+  set(k,v){try{localStorage.setItem(k,v)}catch(e){}},
+  del(k){try{localStorage.removeItem(k)}catch(e){}}
+};
+const state = {person:null, cloth:null, result:null, history:[], view:'cmp', busy:false};
+
+// ---------- image loading + downscale ----------
+const MAX = 1536;
+function loadImg(file){
+  return new Promise((res,rej)=>{
+    const url = URL.createObjectURL(file);
+    const im = new Image();
+    im.onload = () => {
+      const s = Math.min(1, MAX/Math.max(im.naturalWidth, im.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(im.naturalWidth*s); c.height = Math.round(im.naturalHeight*s);
+      const x = c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height);
+      x.drawImage(im,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);
+      const dataUrl = c.toDataURL('image/jpeg',0.92);
+      res({dataUrl, b64:dataUrl.split(',')[1], mime:'image/jpeg', w:c.width, h:c.height});
+    };
+    im.onerror = () => {URL.revokeObjectURL(url); rej(new Error('Could not read that image. Try a JPG or PNG.'))};
+    im.src = url;
+  });
+}
+function setSlot(which, img){
+  state[which] = img;
+  const d = which==='person' ? $('#dPerson') : $('#dCloth');
+  let pv = d.querySelector('img');
+  if(img){
+    if(!pv){pv=document.createElement('img'); pv.alt=''; d.insertBefore(pv, d.querySelector('input'));}
+    pv.src = img.dataUrl; d.querySelector('.ph').hidden = true;
+  } else {
+    if(pv) pv.remove(); d.querySelector('.ph').hidden = false;
+    d.querySelector('input').value='';
+  }
+  refresh();
+}
+function bindDrop(which, dropSel, inputSel){
+  const d=$(dropSel), inp=$(inputSel);
+  const take = async f => {
+    if(!f || !f.type.startsWith('image/')) return showErr('Please choose an image file.');
+    try{ hideErr(); setSlot(which, await loadImg(f)); }catch(e){ showErr(e.message); }
+  };
+  inp.addEventListener('change', () => take(inp.files[0]));
+  d.addEventListener('dragover', e => {e.preventDefault(); d.classList.add('over')});
+  d.addEventListener('dragleave', () => d.classList.remove('over'));
+  d.addEventListener('drop', e => {e.preventDefault(); d.classList.remove('over'); take(e.dataTransfer.files[0])});
+}
+bindDrop('person','#dPerson','#fPerson');
+bindDrop('cloth','#dCloth','#fCloth');
+document.querySelectorAll('[data-clear]').forEach(b => b.addEventListener('click', () => setSlot(b.dataset.clear, null)));
+
+// ---------- settings ----------
+const dlg=$('#dlg');
+function getModel(){
+  const m = store.get('syd_model') || 'gemini-3.1-flash-image';
+  return m;
+}
+function getKey(){ return state.key || store.get('syd_key') || ''; }
+function openKey(){
+  $('#key').value = getKey();
+  const m = getModel();
+  const known = [...$('#model').options].some(o => o.value===m);
+  $('#model').value = known ? m : 'custom';
+  $('#customModel').value = known ? '' : m;
+  $('#customWrap').hidden = $('#model').value!=='custom';
+  if(dlg.showModal) dlg.showModal(); else dlg.setAttribute('open','');
+}
+$('#keyBtn').addEventListener('click', openKey);
+$('#model').addEventListener('change', () => {$('#customWrap').hidden = $('#model').value!=='custom'});
+$('#cancelKey').addEventListener('click', () => dlg.close());
+$('#keyForm').addEventListener('submit', e => {
+  const k = $('#key').value.trim();
+  state.key = k;
+  if($('#remember').checked && k) store.set('syd_key', k); else store.del('syd_key');
+  let m = $('#model').value==='custom' ? $('#customModel').value.trim() : $('#model').value;
+  if(m) store.set('syd_model', m);
+  updKeyBtn(); refresh();
+});
+function updKeyBtn(){ $('#keyBtn').textContent = getKey() ? 'API key ✓' : 'Add API key'; }
+updKeyBtn();
+
+// ---------- prompt ----------
+const KIND = {
+  auto:'Work out from image 2 which clothing items are shown (top, bottom, dress, full outfit, etc.) and replace only the matching clothing on the person.',
+  top:'Replace only the upper-body garment (shirt / top / kurta / blouse / jacket). Keep the person\'s current lower-body clothing and shoes unchanged.',
+  bottom:'Replace only the lower-body garment (pants / skirt / jeans). Keep the person\'s current upper-body clothing and shoes unchanged.',
+  full:'Replace the full outfit with the dress / full-body garment from image 2.',
+  saree:'Dress the person in the saree from image 2, draped in a natural, traditional style with a matching blouse and pallu over the shoulder, keeping the saree\'s exact colours, border and print.',
+  'kurta-set':'Dress the person in the full kurta set from image 2 (kurta, suruwal/salwar and dupatta if shown).',
+  daura:'Dress the person in the daura suruwal from image 2, including the waistcoat/coat and topi only if they appear in image 2.',
+  lehenga:'Dress the person in the lehenga from image 2 (choli, skirt and dupatta as shown).'
+};
+function buildPrompt(){
+  const note = $('#note').value.trim();
+  return [
+    'Virtual try-on task. You are given two images.',
+    'IMAGE 1 = the PERSON. IMAGE 2 = the CLOTHING to try on.',
+    'Create one photorealistic photo of the exact same person from image 1 wearing the clothing from image 2.',
+    KIND[$('#kind').value] || KIND.auto,
+    'Keep EXACTLY the same from image 1: face, facial features, identity, skin tone, hairstyle, body shape and size, pose, hand positions, expression, background, lighting, camera angle and framing.',
+    'Copy the clothing from image 2 faithfully: colour, pattern, print, embroidery, fabric texture, neckline, sleeve length, length, buttons and details. Fit it naturally to the person\'s body and pose with realistic folds, drape and shadows that match the lighting of image 1.',
+    'If image 2 shows the clothing worn by another person or mannequin, take only the clothing and ignore that person completely.',
+    'Do not add accessories, text, logos or watermarks that are not in the images. Do not change the background.',
+    note ? ('Extra instruction from the user: ' + note) : '',
+    'Return only the final edited image.'
+  ].filter(Boolean).join('\n');
+}
+
+// ---------- API call ----------
+async function callGemini(model, key, body){
+  let lastErr;
+  for(const ver of ['v1beta','v1']){
+    const r = await fetch(`https://generativelanguage.googleapis.com/${ver}/models/${encodeURIComponent(model)}:generateContent`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-goog-api-key':key},
+      body:JSON.stringify(body)
+    });
+    const j = await r.json().catch(()=>({}));
+    if(r.ok) return j;
+    lastErr = {status:r.status, message:(j.error && j.error.message) || r.statusText};
+    if(r.status!==404) break;
+  }
+  const e = new Error(friendly(lastErr)); throw e;
+}
+function friendly(e){
+  if(!e) return 'Something went wrong.';
+  if(e.status===400 && /API key/i.test(e.message)) return 'Your API key was not accepted. Check it in "API key".';
+  if(e.status===403) return 'This key is not allowed to use that model (403). Check the key, or try another model in "API key".';
+  if(e.status===404) return 'Model not found. Pick another model in "API key". (' + e.message + ')';
+  if(e.status===429) return 'Rate limit or free quota reached. Wait a minute and try again.';
+  return 'Gemini error ' + e.status + ': ' + e.message;
+}
+
+async function run(){
+  if(state.busy) return;
+  const key = getKey();
+  if(!key){ openKey(); return; }
+  if(!state.person || !state.cloth) return;
+  state.busy = true; refresh(); hideErr(); $('#msg').hidden = true;
+  $('#out').innerHTML = '<div class="ph"><div class="spin"></div>Styling you…</div>';
+  $('#view').hidden = true; $('#acts').hidden = true;
+  const body = {
+    contents:[{role:'user', parts:[
+      {text:buildPrompt()},
+      {text:'IMAGE 1 (person):'},
+      {inline_data:{mime_type:state.person.mime, data:state.person.b64}},
+      {text:'IMAGE 2 (clothing):'},
+      {inline_data:{mime_type:state.cloth.mime, data:state.cloth.b64}}
+    ]}],
+    generationConfig:{responseModalities:['TEXT','IMAGE']}
+  };
+  try{
+    const j = await callGemini(getModel(), key, body);
+    const cand = (j.candidates||[])[0];
+    const parts = (cand && cand.content && cand.content.parts) || [];
+    const img = parts.find(p => p.inlineData || p.inline_data);
+    const txt = parts.filter(p => p.text).map(p => p.text).join(' ').trim();
+    if(!img){
+      const why = (j.promptFeedback && j.promptFeedback.blockReason) || (cand && cand.finishReason) || '';
+      throw new Error('No image came back' + (why ? ' (' + why + ')' : '') + '. ' + (txt ? 'Model said: ' + txt : 'Try a clearer photo or press Try it on again.'));
+    }
+    const d = img.inlineData || img.inline_data;
+    const src = 'data:' + (d.mimeType || d.mime_type || 'image/png') + ';base64,' + d.data;
+    state.result = {src, before:state.person.dataUrl};
+    state.history.unshift(state.result);
+    showResult();
+    if(txt){ $('#msg').textContent = txt; $('#msg').hidden = false; }
+  }catch(e){
+    $('#out').innerHTML = '<div class="ph">No result yet.</div>';
+    showErr(e.message === 'Failed to fetch' ? 'Could not reach Gemini. Check your internet connection. (If you opened this inside a Claude preview, open the file in a normal browser or host it on GitHub Pages.)' : e.message);
+  }finally{
+    state.busy = false; refresh();
+  }
+}
+
+// ---------- result view ----------
+function showResult(){
+  const r = state.result; if(!r) return;
+  const out = $('#out'); out.innerHTML = '';
+  if(state.view==='cmp'){
+    const c = document.createElement('div'); c.className='cmp';
+    const b = new Image(); b.src = r.before; b.alt='Before';
+    const a = new Image(); a.src = r.src; a.alt='After'; a.className='after';
+    const bar = document.createElement('div'); bar.className='bar';
+    const t1 = document.createElement('span'); t1.className='tag l'; t1.textContent='Before';
+    const t2 = document.createElement('span'); t2.className='tag r'; t2.textContent='After';
+    c.append(b,a,bar,t1,t2); out.append(c);
+    const move = e => {
+      const rc = c.getBoundingClientRect();
+      const x = Math.max(0, Math.min(1, (e.clientX - rc.left)/rc.width));
+      c.style.setProperty('--x', (x*100)+'%');
+    };
+    let drag=false;
+    c.addEventListener('pointerdown', e => {drag=true; c.setPointerCapture(e.pointerId); move(e)});
+    c.addEventListener('pointermove', e => {if(drag) move(e)});
+    c.addEventListener('pointerup', () => drag=false);
+    c.addEventListener('pointercancel', () => drag=false);
+  } else {
+    const a = new Image(); a.src = r.src; a.alt='Your look';
+    a.style.cssText='width:100%;height:100%;object-fit:contain';
+    out.append(a);
+  }
+  $('#dl').href = r.src;
+  $('#view').hidden = false; $('#acts').hidden = false;
+  document.querySelectorAll('#view button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v===state.view)));
+  renderHist();
+}
+document.querySelectorAll('#view button').forEach(b => b.addEventListener('click', () => {state.view=b.dataset.v; showResult()}));
+
+function renderHist(){
+  const h = $('#hist'); h.innerHTML='';
+  state.history.forEach((r,i) => {
+    const b = document.createElement('button'); b.type='button';
+    b.setAttribute('aria-label','Look ' + (state.history.length - i));
+    if(r===state.result) b.className='on';
+    const im = new Image(); im.src = r.src; im.alt='';
+    b.append(im);
+    b.addEventListener('click', () => {state.result=r; showResult()});
+    h.append(b);
+  });
+  $('#histWrap').hidden = state.history.length < 1;
+}
+
+$('#go').addEventListener('click', run);
+$('#again').addEventListener('click', run);
+$('#useAsBase').addEventListener('click', async () => {
+  if(!state.result) return;
+  const blob = await (await fetch(state.result.src)).blob();
+  setSlot('person', await loadImg(new File([blob],'look.png',{type:blob.type})));
+  setSlot('cloth', null);
+  $('#msg').textContent = 'Your new look is now Photo 1. Upload the next item in step 2.';
+  $('#msg').hidden = false;
+  $('#dCloth').scrollIntoView({behavior:'smooth', block:'center'});
+});
+
+function refresh(){
+  const g = $('#go');
+  g.disabled = state.busy || !state.person || !state.cloth;
+  g.textContent = state.busy ? 'Working…' : (getKey() ? 'Try it on' : 'Try it on (add API key first)');
+}
+function showErr(m){ const e=$('#err'); e.textContent=m; e.hidden=false; }
+function hideErr(){ $('#err').hidden=true; }
+refresh();
+}
+</script>
+</body>
+</html>
